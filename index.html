@@ -23,8 +23,8 @@
       --radius: 16px;
 
       /* Activity Palette */
-      --c-jumping: #a855f7;
       --c-jogging: #f97316;
+      --c-stairs: #a855f7;
       --c-walking: #38bdf8;
       --c-standing: #10b981;
       --c-sitting: #eab308;
@@ -793,20 +793,20 @@
   <script>
     /**
      * =========================================================================
-     * 1. FALLBACK MODEL & ACTIVITY METADATA
+     * 1. FALLBACK MODEL & ORIGINAL 5-CLASS METADATA
      *    (Automatically replaced by ./rf_model.json from your GitHub repo)
      * =========================================================================
      */
     const CODE_TO_LABEL={
       A: "Walking",
       B: "Jogging",
-      M: "Jumping",
+      C: "Stairs",
       D: "Sitting",
       E: "Standing"
     };
 
     const FALLBACK_MODEL={
-      classes: ["Jogging","Jumping","Sitting","Standing","Walking"],
+      classes: ["Jogging","Sitting","Stairs","Standing","Walking"],
       feature_names: [
         "accel_x_mean","accel_x_std","accel_x_min","accel_x_max",
         "accel_y_mean","accel_y_std","accel_y_min","accel_y_max",
@@ -822,32 +822,30 @@
           {f: 13,t: 1.2,l: 1,r: 2},
           {f: 13,t: 0.15,l: 3,r: 4},
           {f: 13,t: 4.5,l: 5,r: 6},
-          {l: -1,p: [0,0,0.85,0.15,0]},
-          {l: -1,p: [0,0,0.15,0.85,0]},
-          {l: -1,p: [0.05,0.05,0,0,0.90]},
-          {f: 13,t: 7.5,l: 7,r: 8},
-          {l: -1,p: [0.85,0.10,0,0,0.05]},
-          {l: -1,p: [0.10,0.85,0,0,0.05]}
+          {l: -1,p: [0,0.85,0,0.15,0]},
+          {l: -1,p: [0,0.15,0,0.85,0]},
+          {l: -1,p: [0.05,0,0.20,0,0.75]},
+          {l: -1,p: [0.85,0,0.10,0,0.05]}
         ]
       ]
     };
 
     const ACTIVITY_META={
-      Jumping: {icon: "🤸",color: "#a855f7",lane: 4},
-      Jogging: {icon: "🏃",color: "#f97316",lane: 3},
+      Jogging: {icon: "🏃",color: "#f97316",lane: 4},
+      Stairs: {icon: "🪜",color: "#a855f7",lane: 3},
       Walking: {icon: "🚶",color: "#38bdf8",lane: 2},
       Standing: {icon: "🧍",color: "#10b981",lane: 1},
       Sitting: {icon: "🪑",color: "#eab308",lane: 0}
     };
 
-    const INTENSITY_ORDER=["Sitting","Standing","Walking","Jogging","Jumping"];
+    const INTENSITY_ORDER=["Sitting","Standing","Walking","Stairs","Jogging"];
 
     /**
      * =========================================================================
      * 2. APPLICATION STATE
      * =========================================================================
      */
-    const STORAGE_KEY="har_github_rf_model_v2";
+    const STORAGE_KEY="har_github_rf_model_v3";
     const SAMPLE_RATE_HZ=20;
     const SAMPLE_INTERVAL_MS=1000/SAMPLE_RATE_HZ; // 50 ms
     const WINDOW_SIZE=100; // 5.0 seconds
@@ -1048,7 +1046,7 @@
     }
 
     function generateSimulatedSample (elapsedSec) {
-      // Cycles every 10s: Sitting -> Standing -> Walking -> Jogging -> Jumping
+      // Cycles every 10s: Sitting -> Standing -> Walking -> Stairs -> Jogging
       const phase=Math.floor(elapsedSec/10)%5;
       const t=performance.now()/1000;
       const noise=() => (Math.random()-0.5)*0.25;
@@ -1070,24 +1068,24 @@
           gz: 0.7*Math.cos(t*7)+noise()
         };
       } else if(phase===3) {
-        // Jogging
+        // Stairs
         return {
-          ax: 3.6*Math.sin(t*11)+noise(),
-          ay: 10.8+6.2*Math.cos(t*11)+noise(),
-          az: 2.9*Math.sin(t*11)+noise(),
-          gx: 2.2*Math.cos(t*11)+noise(),
-          gy: 1.9*Math.sin(t*11)+noise(),
-          gz: 1.6*Math.cos(t*11)+noise()
+          ax: 2.6*Math.sin(t*6)+noise(),
+          ay: 10.2+4.8*Math.abs(Math.sin(t*6))+noise(),
+          az: -2.4+2.2*Math.cos(t*6)+noise(),
+          gx: 1.6*Math.sin(t*6)+noise(),
+          gy: 1.4*Math.cos(t*6)+noise(),
+          gz: 1.1*Math.sin(t*6)+noise()
         };
       } else {
-        // Jumping
+        // Jogging
         return {
-          ax: 2.4*Math.sin(t*8)+noise(),
-          ay: 12.5+11.5*Math.abs(Math.sin(t*8))+noise(),
-          az: 2.1*Math.cos(t*8)+noise(),
-          gx: 2.9*Math.sin(t*8)+noise(),
-          gy: 2.5*Math.cos(t*8)+noise(),
-          gz: 2.2*Math.sin(t*8)+noise()
+          ax: 4.5*Math.sin(t*12)+noise(),
+          ay: 11.5+8.5*Math.cos(t*12)+noise(),
+          az: 3.8*Math.sin(t*12)+noise(),
+          gx: 2.8*Math.cos(t*12)+noise(),
+          gy: 2.4*Math.sin(t*12)+noise(),
+          gz: 2.1*Math.cos(t*12)+noise()
         };
       }
     }
